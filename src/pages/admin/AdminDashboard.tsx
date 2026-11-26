@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AdminCrudPage, type AdminField } from '@/components/admin/AdminCrudPage'
 import { devotionalsService, studiesService } from '@/services/content.service'
 import { createEvent, deleteEvent, listUpcomingEvents, updateEvent } from '@/services/events.service'
@@ -14,6 +14,7 @@ import { LibraryAdminPanel } from './LibraryAdminPanel'
 import { SignupEventsPanel } from './SignupEventsPanel'
 import { IsbnScanButton } from './IsbnScanButton'
 import { LiveSettingsEditor } from './LiveSettingsEditor'
+import { EventsMonthManager } from './EventsMonthManager'
 import styles from './AdminDashboard.module.css'
 
 const TABS = ['Devocionales', 'Estudios', 'Planes', 'Cronograma', 'Inscripciones', 'Biblioteca', 'Librería', 'En vivo'] as const
@@ -53,8 +54,35 @@ const eventFields: AdminField[] = [
   { key: 'suspendedDates', label: 'Fechas suspendidas (elegí el día en que no hay actividad)', type: 'dateList', hidden: (form) => !isWeeklyForm(form) },
   { key: 'location', label: 'Lugar', type: 'text' },
   { key: 'category', label: 'Categoría', type: 'text' },
-  { key: 'bannerImage', label: 'Banner para "Actividad para hoy" (opcional)', type: 'image' },
+  { key: 'bannerImage', label: 'Imagen de fondo (se ve en el cronograma y en "Actividad para hoy")', type: 'image' },
+  { key: 'replacesWeekly', label: 'Reemplaza las actividades semanales de ese día (si no, el día se divide)', type: 'checkbox', hidden: (form) => isWeeklyForm(form) },
+  { key: 'suspended', label: 'Suspendida', type: 'checkbox', hidden: (form) => isWeeklyForm(form) },
 ]
+
+function ScheduleAdmin({ readOnly }: { readOnly: boolean }) {
+  const [events, setEvents] = useState<ChurchEvent[]>([])
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    listUpcomingEvents().then(setEvents)
+  }, [version])
+
+  return (
+    <>
+      <EventsMonthManager events={events} readOnly={readOnly} onChanged={() => setVersion((v) => v + 1)} />
+      <AdminCrudPage
+        key={version}
+        title="Actividades"
+        fields={eventFields}
+        defaults={{ title: '', description: '', weekdays: [], startAt: '', time: '', suspendedDates: [], endAt: null, location: '', category: 'culto', replacesWeekly: false, suspended: false }}
+        service={{ list: listUpcomingEvents, create: createEvent, update: updateEvent, remove: deleteEvent }}
+        labelOf={eventLabel}
+        validate={validateEvent}
+        readOnly={readOnly}
+      />
+    </>
+  )
+}
 
 function isWeeklyForm(form: Record<string, unknown>) {
   return Array.isArray(form.weekdays) && form.weekdays.length > 0
@@ -159,17 +187,7 @@ export function AdminDashboard() {
         />
       )}
 
-      {tab === 'Cronograma' && (
-        <AdminCrudPage
-          title="Actividades"
-          fields={eventFields}
-          defaults={{ title: '', description: '', weekdays: [], startAt: '', time: '', suspendedDates: [], endAt: null, location: '', category: 'culto' }}
-          service={{ list: listUpcomingEvents, create: createEvent, update: updateEvent, remove: deleteEvent }}
-          labelOf={eventLabel}
-          validate={validateEvent}
-          readOnly={!isAdmin}
-        />
-      )}
+      {tab === 'Cronograma' && <ScheduleAdmin readOnly={!isAdmin} />}
 
       {tab === 'Inscripciones' && <SignupEventsPanel readOnly={!isAdmin} />}
 

@@ -13,6 +13,10 @@ export interface ChurchEvent {
   weekday?: number | null
   /** Banner opcional que se muestra en "Actividad para hoy". */
   bannerImage?: string
+  /** Solo fecha puntual: la actividad está suspendida. */
+  suspended?: boolean
+  /** Solo fecha puntual: reemplaza las actividades semanales de ese día (si no, el día se divide). */
+  replacesWeekly?: boolean
   /** Hora "HH:mm" de las actividades semanales. */
   time?: string | null
   /** Fechas "YYYY-MM-DD" en que una actividad semanal está suspendida. */
