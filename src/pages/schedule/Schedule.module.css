@@ -46,8 +46,21 @@
 }
 
 .suspended {
-  opacity: 0.45;
-  filter: grayscale(0.5);
+  position: relative;
+  color: var(--color-ink-700);
+}
+
+/* Se apaga el fondo, no los textos: así el cartel rojo se lee bien */
+.suspended::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 248, 236, 0.65);
+  pointer-events: none;
+}
+
+.suspended > * {
+  position: relative;
 }
 
 .badge,
@@ -56,6 +69,7 @@
   background: var(--color-white);
   color: var(--color-danger);
   font-weight: 800;
+  border: 1px solid var(--color-danger);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 11px;
@@ -123,7 +137,7 @@
   pointer-events: none;
 }
 
-.weekRow:has(.segment:not(.empty)) .dayLabel {
+.weekRow:has(.firstSegment:not(.suspended)) .dayLabel {
   color: var(--color-white);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
