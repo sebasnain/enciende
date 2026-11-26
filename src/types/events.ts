@@ -11,8 +11,10 @@ export interface ChurchEvent {
   weekdays?: number[]
   /** @deprecated Formato anterior (un solo día); se lee como `weekdays`. */
   weekday?: number | null
-  /** Banner opcional que se muestra en "Actividad para hoy". */
+  /** Imagen rectangular (1200×500): semana, detalle del día y "Actividad para hoy". */
   bannerImage?: string
+  /** Imagen cuadrada (800×800): calendario del mes y del año. */
+  bannerImageSquare?: string
   /** Solo fecha puntual: la actividad está suspendida. */
   suspended?: boolean
   /** Solo fecha puntual: reemplaza las actividades semanales de ese día (si no, el día se divide). */

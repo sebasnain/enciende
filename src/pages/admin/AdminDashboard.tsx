@@ -54,7 +54,8 @@ const eventFields: AdminField[] = [
   { key: 'suspendedDates', label: 'Fechas suspendidas (elegí el día en que no hay actividad)', type: 'dateList', hidden: (form) => !isWeeklyForm(form) },
   { key: 'location', label: 'Lugar', type: 'text' },
   { key: 'category', label: 'Categoría', type: 'text' },
-  { key: 'bannerImage', label: 'Imagen de fondo (se ve en el cronograma y en "Actividad para hoy")', type: 'image' },
+  { key: 'bannerImage', label: 'Imagen RECTANGULAR 1200×500 px (semana, detalle del día y "Actividad para hoy")', type: 'image' },
+  { key: 'bannerImageSquare', label: 'Imagen CUADRADA 800×800 px (calendario del mes)', type: 'image' },
   { key: 'replacesWeekly', label: 'Reemplaza las actividades semanales de ese día (si no, el día se divide)', type: 'checkbox', hidden: (form) => isWeeklyForm(form) },
   { key: 'suspended', label: 'Suspendida', type: 'checkbox', hidden: (form) => isWeeklyForm(form) },
 ]

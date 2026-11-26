@@ -44,7 +44,7 @@
 
 .day {
   position: relative;
-  min-height: 44px;
+  aspect-ratio: 1 / 1;
   border: none;
   border-radius: var(--radius-sm);
   font-weight: 800;

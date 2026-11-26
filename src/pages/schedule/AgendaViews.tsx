@@ -18,10 +18,11 @@ function gradientFor(id: string): string {
   return GRADIENTS[hash % GRADIENTS.length]
 }
 
-export function tileBackground(event: ChurchEvent): CSSProperties {
-  if (event.bannerImage) {
+export function tileBackground(event: ChurchEvent, shape: 'wide' | 'square' = 'wide'): CSSProperties {
+  const image = shape === 'square' ? event.bannerImageSquare || event.bannerImage : event.bannerImage || event.bannerImageSquare
+  if (image) {
     return {
-      backgroundImage: `linear-gradient(rgba(10,6,4,0.2), rgba(10,6,4,0.6)), url("${event.bannerImage}")`,
+      backgroundImage: `linear-gradient(rgba(10,6,4,0.2), rgba(10,6,4,0.6)), url("${image}")`,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
     }
@@ -92,18 +93,13 @@ function DayCell({ date, occs, onClick }: { date: Date; occs: Occurrence[]; onCl
   return (
     <button
       className={`${styles.cell} ${first ? '' : styles.empty} ${first?.suspended ? styles.suspended : ''} ${isToday ? styles.today : ''}`}
-      style={first ? tileBackground(first.event) : undefined}
+      style={first ? tileBackground(first.event, 'square') : undefined}
       onClick={onClick}
     >
       <span className={styles.cellNumber}>{date.getDate()}</span>
       {first?.suspended && <span className={styles.cellBadge}>Suspendido</span>}
-      {occs.slice(0, 2).map((occ) => (
-        <span key={occ.event.id} className={styles.cellTitle}>
-          {occ.event.title}
-          {occ.time ? ` ${occ.time}` : ''}
-        </span>
-      ))}
-      {occs.length > 2 && <span className={styles.cellTitle}>+{occs.length - 2}</span>}
+      {first && <span className={styles.cellTitle}>{first.event.title}</span>}
+      {occs.length > 1 && <span className={styles.cellMore}>+{occs.length - 1}</span>}
     </button>
   )
 }
@@ -143,7 +139,7 @@ export function YearView({ events, year, onSelectMonth }: { events: ChurchEvent[
                   <span
                     key={i}
                     className={`${styles.miniDay} ${active ? styles.miniActive : ''} ${occs.length && !active ? styles.miniSuspended : ''}`}
-                    style={active ? tileBackground(active.event) : undefined}
+                    style={active ? tileBackground(active.event, 'square') : undefined}
                   >
                     {date.getDate()}
                   </span>

@@ -184,8 +184,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  min-height: 74px;
+  gap: 1px;
+  aspect-ratio: 1 / 1;
   padding: 4px;
   border: none;
   border-radius: var(--radius-sm);
@@ -215,6 +215,15 @@
   line-height: 1.15;
   font-weight: 600;
   word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cellMore {
+  font-size: 9px;
+  font-weight: 800;
 }
 
 /* Año */

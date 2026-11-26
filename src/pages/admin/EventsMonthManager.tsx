@@ -25,6 +25,7 @@ export function EventsMonthManager({ events, readOnly, onChanged }: Props) {
   const [time, setTime] = useState('')
   const [replaces, setReplaces] = useState(false)
   const [image, setImage] = useState('')
+  const [imageSquare, setImageSquare] = useState('')
   const [uploading, setUploading] = useState(false)
 
   const weeks = useMemo(() => monthGrid(cursor.getFullYear(), cursor.getMonth()), [cursor])
@@ -53,12 +54,12 @@ export function EventsMonthManager({ events, readOnly, onChanged }: Props) {
     return run(() => updateEvent(event.id, { suspended: !event.suspended }))
   }
 
-  async function handleUpload(file: File | undefined) {
+  async function handleUpload(file: File | undefined, setUrl: (url: string) => void) {
     if (!file) return
     setUploading(true)
     setError(null)
     try {
-      setImage(await uploadImage(file))
+      setUrl(await uploadImage(file))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo subir la imagen.')
     } finally {
@@ -86,11 +87,13 @@ export function EventsMonthManager({ events, readOnly, onChanged }: Props) {
         weekdays: [],
         replacesWeekly: replaces,
         ...(image ? { bannerImage: image } : {}),
+        ...(imageSquare ? { bannerImageSquare: imageSquare } : {}),
       })
       setTitle('')
       setTime('')
       setReplaces(false)
       setImage('')
+      setImageSquare('')
     })
   }
 
@@ -126,7 +129,7 @@ export function EventsMonthManager({ events, readOnly, onChanged }: Props) {
             <button
               key={i}
               className={`${styles.day} ${first ? '' : styles.empty} ${first?.suspended ? styles.suspended : ''} ${isSelected ? styles.selected : ''}`}
-              style={first ? tileBackground(first.event) : undefined}
+              style={first ? tileBackground(first.event, 'square') : undefined}
               onClick={() => setSelected(date)}
             >
               {date.getDate()}
@@ -172,9 +175,13 @@ export function EventsMonthManager({ events, readOnly, onChanged }: Props) {
                 <input type="checkbox" checked={replaces} onChange={(e) => setReplaces(e.target.checked)} />
                 Reemplaza las actividades semanales de este día (si no, el día se divide en dos)
               </label>
-              <input type="file" accept="image/*" disabled={uploading} onChange={(e) => handleUpload(e.target.files?.[0])} />
+              <small>Imagen rectangular 1200×500 (opcional)</small>
+              <input type="file" accept="image/*" disabled={uploading} onChange={(e) => handleUpload(e.target.files?.[0], setImage)} />
+              {image && <small>Rectangular cargada ✓</small>}
+              <small>Imagen cuadrada 800×800 (opcional)</small>
+              <input type="file" accept="image/*" disabled={uploading} onChange={(e) => handleUpload(e.target.files?.[0], setImageSquare)} />
+              {imageSquare && <small>Cuadrada cargada ✓</small>}
               {uploading && <small>Subiendo…</small>}
-              {image && <small>Imagen cargada ✓</small>}
               <Button type="submit" disabled={busy || uploading}>
                 {busy ? 'Guardando…' : 'Agregar'}
               </Button>
