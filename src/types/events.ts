@@ -19,6 +19,8 @@ export interface ChurchEvent {
   suspended?: boolean
   /** Solo fecha puntual: reemplaza las actividades semanales de ese día (si no, el día se divide). */
   replacesWeekly?: boolean
+  /** Color "#rrggbb" del texto sobre la imagen (por defecto, blanco). */
+  textColor?: string
   /** Hora "HH:mm" de las actividades semanales. */
   time?: string | null
   /** Fechas "YYYY-MM-DD" en que una actividad semanal está suspendida. */

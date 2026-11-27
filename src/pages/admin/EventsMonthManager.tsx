@@ -129,7 +129,7 @@ export function EventsMonthManager({ events, readOnly, onChanged }: Props) {
             <button
               key={i}
               className={`${styles.day} ${first ? '' : styles.empty} ${first?.suspended ? styles.suspended : ''} ${isSelected ? styles.selected : ''}`}
-              style={first ? tileBackground(first.event, 'square') : undefined}
+              style={first ? tileBackground(first.event, 'square', first.suspended) : undefined}
               onClick={() => setSelected(date)}
             >
               {date.getDate()}

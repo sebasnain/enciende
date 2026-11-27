@@ -18,16 +18,23 @@ function gradientFor(id: string): string {
   return GRADIENTS[hash % GRADIENTS.length]
 }
 
-export function tileBackground(event: ChurchEvent, shape: 'wide' | 'square' = 'wide'): CSSProperties {
+function isDarkColor(hex: string): boolean {
+  const n = parseInt(hex.replace('#', ''), 16)
+  if (Number.isNaN(n)) return false
+  const luminance = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
+  return luminance < 0.5
+}
+
+/** Fondo (imagen o degradé) y color de texto de una actividad. Suspendida: el texto usa el color apagado del CSS. */
+export function tileBackground(event: ChurchEvent, shape: 'wide' | 'square' = 'wide', suspended = false): CSSProperties {
   const image = shape === 'square' ? event.bannerImageSquare || event.bannerImage : event.bannerImage || event.bannerImageSquare
+  const color = !suspended && event.textColor ? event.textColor : undefined
   if (image) {
-    return {
-      backgroundImage: `linear-gradient(rgba(10,6,4,0.2), rgba(10,6,4,0.6)), url("${image}")`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-    }
+    // Con texto oscuro no se oscurece la imagen: se asume un fondo claro.
+    const shade = color && isDarkColor(color) ? '' : 'linear-gradient(rgba(10,6,4,0.2), rgba(10,6,4,0.6)), '
+    return { backgroundImage: `${shade}url("${image}")`, backgroundSize: 'cover', backgroundPosition: 'center', color }
   }
-  return { backgroundImage: gradientFor(event.id) }
+  return { backgroundImage: gradientFor(event.id), color }
 }
 
 const monthFormatter = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' })
@@ -69,14 +76,17 @@ export function WeekView({ events, cursor, onSelectDay }: ViewProps & { cursor: 
               <div
                 key={occ.event.id}
                 className={`${styles.segment} ${occ.suspended ? styles.suspended : ''} ${i === 0 ? styles.firstSegment : ''}`}
-                style={tileBackground(occ.event)}
+                style={tileBackground(occ.event, 'wide', occ.suspended)}
               >
                 {occ.suspended && <span className={styles.badge}>Suspendido</span>}
                 <span className={styles.segmentTitle}>{occ.event.title}</span>
                 {occ.time && <span className={styles.segmentTime}>{occ.time} hs</span>}
               </div>
             ))}
-            <div className={styles.dayLabel}>
+            <div
+              className={styles.dayLabel}
+              style={occs[0] && !occs[0].suspended && occs[0].event.textColor ? { color: occs[0].event.textColor, textShadow: 'none' } : undefined}
+            >
               <span className={styles.dayName}>{capitalize(WEEKDAYS[date.getDay()])}</span>
               <span className={styles.dayNumber}>{date.getDate()}</span>
             </div>
@@ -93,7 +103,7 @@ function DayCell({ date, occs, onClick }: { date: Date; occs: Occurrence[]; onCl
   return (
     <button
       className={`${styles.cell} ${first ? '' : styles.empty} ${first?.suspended ? styles.suspended : ''} ${isToday ? styles.today : ''}`}
-      style={first ? tileBackground(first.event, 'square') : undefined}
+      style={first ? tileBackground(first.event, 'square', first.suspended) : undefined}
       onClick={onClick}
     >
       <span className={styles.cellNumber}>{date.getDate()}</span>
@@ -158,7 +168,7 @@ export function DayModal({ events, date, onClose }: { events: ChurchEvent[]; dat
     <Modal title={capitalize(dayFormatter.format(date))} onClose={onClose}>
       {occs.length === 0 && <p>No hay actividades este día.</p>}
       {occs.map((occ) => (
-        <div key={occ.event.id} className={`${styles.detail} ${occ.suspended ? styles.suspended : ''}`} style={tileBackground(occ.event)}>
+        <div key={occ.event.id} className={`${styles.detail} ${occ.suspended ? styles.suspended : ''}`} style={tileBackground(occ.event, 'wide', occ.suspended)}>
           {occ.suspended && <span className={styles.badge}>Suspendido</span>}
           <p className={styles.detailTitle}>{occ.event.title}</p>
           {occ.time && <p>{occ.time} hs</p>}

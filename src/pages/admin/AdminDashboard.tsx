@@ -56,6 +56,7 @@ const eventFields: AdminField[] = [
   { key: 'category', label: 'Categoría', type: 'text' },
   { key: 'bannerImage', label: 'Imagen RECTANGULAR 1200×500 px (semana, detalle del día y "Actividad para hoy")', type: 'image' },
   { key: 'bannerImageSquare', label: 'Imagen CUADRADA 800×800 px (calendario del mes)', type: 'image' },
+  { key: 'textColor', label: 'Color del texto (número y nombre sobre la imagen; claro para fondos oscuros, oscuro para fondos claros)', type: 'color' },
   { key: 'replacesWeekly', label: 'Reemplaza las actividades semanales de ese día (si no, el día se divide)', type: 'checkbox', hidden: (form) => isWeeklyForm(form) },
   { key: 'suspended', label: 'Suspendida', type: 'checkbox', hidden: (form) => isWeeklyForm(form) },
 ]
@@ -75,7 +76,7 @@ function ScheduleAdmin({ readOnly }: { readOnly: boolean }) {
         key={version}
         title="Actividades"
         fields={eventFields}
-        defaults={{ title: '', description: '', weekdays: [], startAt: '', time: '', suspendedDates: [], endAt: null, location: '', category: 'culto', replacesWeekly: false, suspended: false }}
+        defaults={{ title: '', description: '', weekdays: [], startAt: '', time: '', suspendedDates: [], endAt: null, location: '', category: 'culto', replacesWeekly: false, suspended: false, textColor: '' }}
         service={{ list: listUpcomingEvents, create: createEvent, update: updateEvent, remove: deleteEvent }}
         labelOf={eventLabel}
         validate={validateEvent}

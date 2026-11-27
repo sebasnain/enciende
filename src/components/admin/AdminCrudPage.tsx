@@ -9,7 +9,7 @@ import styles from './AdminCrudPage.module.css'
 export type AdminField = {
   key: string
   label: string
-  type: 'text' | 'textarea' | 'number' | 'checkbox' | 'datetime' | 'select' | 'image' | 'weekdays' | 'time' | 'dateList'
+  type: 'text' | 'textarea' | 'number' | 'checkbox' | 'datetime' | 'select' | 'image' | 'weekdays' | 'time' | 'color' | 'dateList'
   options?: string[]
   /** Solo para 'datetime': permite dejar la fecha vacía (se guarda como null). */
   optional?: boolean
@@ -184,7 +184,18 @@ export function AdminCrudPage<T extends { id: string }>({
       <div key={field.key}>
         <label className={field.type === 'checkbox' ? styles.checkboxRow : undefined}>
           {field.type !== 'checkbox' && <span>{field.label}</span>}
-          {field.type === 'dateList' ? (
+          {field.type === 'color' ? (
+            <span className={styles.checkboxRow}>
+              <input
+                type="color"
+                value={(form[field.key] as string) || '#ffffff'}
+                onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}
+              />
+              <button type="button" className={styles.link} onClick={() => setForm((f) => ({ ...f, [field.key]: '' }))}>
+                Restablecer (blanco)
+              </button>
+            </span>
+          ) : field.type === 'dateList' ? (
             <>
               <input
                 className={styles.input}
