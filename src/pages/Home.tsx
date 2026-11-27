@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { getActivePlanProgress, type ActivePlanProgress } from '@/services/plans.service'
-import { getTodayEvent } from '@/services/events.service'
+import { getTodayEvents } from '@/services/events.service'
 import { getSocialSettings } from '@/services/live.service'
-import type { ChurchEvent } from '@/types/events'
+import type { Occurrence } from '@/utils/agenda'
 import type { SocialSettings } from '@/types/products'
 import { Icon } from '@/components/ui/Icon'
 import { ProgressBar } from '@/components/ui/ProgressBar'
@@ -19,11 +19,11 @@ import styles from './Home.module.css'
 export function Home() {
   const { user } = useAuth()
   const [activePlan, setActivePlan] = useState<ActivePlanProgress | null>(null)
-  const [todayEvent, setTodayEvent] = useState<ChurchEvent | null>(null)
+  const [todayEvents, setTodayEvents] = useState<Occurrence[]>([])
   const [social, setSocial] = useState<SocialSettings | null>(null)
 
   useEffect(() => {
-    getTodayEvent().then(setTodayEvent)
+    getTodayEvents().then(setTodayEvents)
     getSocialSettings().then(setSocial)
   }, [])
 
@@ -90,11 +90,11 @@ export function Home() {
         </div>
       )}
 
-      <Link to="/cronograma" className={styles.activityCard} style={{ backgroundImage: `url(${todayEvent?.bannerImage || activityBg})` }}>
+      <Link to="/cronograma" className={styles.activityCard} style={{ backgroundImage: `url(${todayEvents[0]?.event.bannerImage || todayEvents[0]?.event.bannerImageSquare || activityBg})` }}>
         <div className={styles.activityOverlay} />
         <div className={styles.activityContent}>
           <p className={styles.activityTitle}>Actividad para hoy</p>
-          <p className={styles.activitySubtitle}>{todayEvent ? todayEvent.title : 'Sin actividad'}</p>
+          <p className={styles.activitySubtitle}>{todayEvents.length ? todayEvents.map((occ) => occ.event.title).join(' · ') : 'Sin actividad'}</p>
         </div>
         <span className={styles.activityButton}>Ver más</span>
       </Link>

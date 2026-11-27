@@ -9,7 +9,8 @@ import {
   updateDoc,
 } from 'firebase/firestore'
 import { db } from '@/firebase/config'
-import { isSuspendedOn, weekdaysOf, type ChurchEvent } from '@/types/events'
+import type { ChurchEvent } from '@/types/events'
+import { occurrencesOn, type Occurrence } from '@/utils/agenda'
 
 const eventsRef = collection(db, 'events')
 
@@ -30,19 +31,8 @@ export async function deleteEvent(id: string) {
   await deleteDoc(doc(eventsRef, id))
 }
 
-export async function getTodayEvent(): Promise<ChurchEvent | null> {
+/** Actividades de hoy, ya con reemplazos aplicados y sin las suspendidas. */
+export async function getTodayEvents(): Promise<Occurrence[]> {
   const events = await listUpcomingEvents()
-  const now = new Date()
-  const weeklyToday = events.find((event) => weekdaysOf(event).includes(now.getDay()) && !isSuspendedOn(event, now))
-  if (weeklyToday) return weeklyToday
-  const todayEvent = events.find((event) => {
-    const eventDate = new Date(event.startAt ?? NaN)
-    return (
-      Number.isFinite(event.startAt) &&
-      eventDate.getFullYear() === now.getFullYear() &&
-      eventDate.getMonth() === now.getMonth() &&
-      eventDate.getDate() === now.getDate()
-    )
-  })
-  return todayEvent ?? null
+  return occurrencesOn(events, new Date()).filter((occ) => !occ.suspended)
 }
